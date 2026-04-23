@@ -2,32 +2,15 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chandra Home Loans - NC Mortgage Calculator</title>
+<title>Chandra Home Loans</title>
 
 <style>
-body {font-family: Arial; margin:0; background:#eef3f8;}
-.container {max-width:520px; margin:auto; padding:15px;}
-
-.hero {
-background:#1f3c88; color:white; padding:20px; border-radius:12px;
-text-align:center;
-}
-
-.card {
-background:white; padding:15px; margin-top:15px;
-border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.1);
-}
-
-input, select, button {
-width:100%; padding:10px; margin:6px 0;
-border-radius:8px; border:1px solid #ccc;
-}
-
-button {background:#2d6cdf; color:white; font-weight:bold; border:none;}
-
-.result {background:#f1f5ff; padding:10px; border-radius:10px; margin-top:10px;}
-
-.small {font-size:12px; color:gray;}
+body {font-family: Arial; background:#eef2f7;}
+.container {max-width:450px; margin:auto; padding:15px;}
+.card {background:white; padding:15px; border-radius:12px; margin-bottom:15px;}
+input, select, button {width:100%; padding:10px; margin:6px 0; border-radius:8px;}
+button {background:#2d6cdf; color:white; font-weight:bold;}
+.result {background:#f1f5ff; padding:10px; border-radius:10px;}
 </style>
 </head>
 
@@ -35,67 +18,64 @@ button {background:#2d6cdf; color:white; font-weight:bold; border:none;}
 
 <div class="container">
 
-<div class="hero">
 <h2>🏡 Chandra Home Loans</h2>
 <p>Dreamwork Lending | 📞 207-239-1842</p>
-<p>NC Mortgage Calculator (Wake • Durham • Fayetteville)</p>
-</div>
 
-<!-- MORTGAGE CALCULATOR -->
+<!-- Mortgage Calculator -->
 <div class="card">
 <h3>Mortgage Calculator</h3>
 
-<input id="homeValue" placeholder="Home Value (for tax)">
-<input id="loan" placeholder="Loan Amount">
-<input id="rate" placeholder="Interest Rate %">
-<input id="term" placeholder="Term (years)">
+<input id="price" placeholder="Home Price">
+<input id="down" placeholder="Down Payment">
+<input id="rate" placeholder="Interest Rate (%)">
+<input id="term" placeholder="Loan Term (years)">
+<input id="ins" placeholder="Insurance (monthly)">
+<input id="hoa" placeholder="HOA (monthly)">
 
 <select id="county">
 <option value="0.008721">Wake County</option>
-<option value="0.0095">Durham County</option>
-<option value="0.0078">Fayetteville (Cumberland)</option>
+<option value="0.0098">Durham County</option>
+<option value="0.0084">Fayetteville</option>
 </select>
-
-<input id="ins" placeholder="Insurance (monthly)">
-<input id="hoa" placeholder="HOA (optional)">
-<input id="extra" placeholder="Extra Payment (optional)">
 
 <button onclick="calc()">Calculate</button>
 
-<div class="result" id="output"></div>
+<div id="output" class="result"></div>
 </div>
 
-<!-- REFINANCE -->
+<!-- Refinance -->
 <div class="card">
 <h3>Refinance Calculator</h3>
 
+<input id="origLoan" placeholder="Original Loan Amount">
 <input id="balance" placeholder="Remaining Balance">
-<input id="oldRate" placeholder="Current Rate %">
-<input id="newRate" placeholder="New Rate %">
+<input id="oldRate" placeholder="Current Rate (%)">
+<input id="newRate" placeholder="New Rate (%)">
+<input id="ins2" placeholder="Insurance">
+<input id="hoa2" placeholder="HOA">
 
-<button onclick="refi()">Compare Refinance</button>
+<select id="county2">
+<option value="0.008721">Wake County</option>
+<option value="0.0098">Durham County</option>
+<option value="0.0084">Fayetteville</option>
+</select>
 
-<div class="result" id="refiOut"></div>
+<button onclick="refi()">Compare</button>
+
+<div id="refiOut" class="result"></div>
 </div>
 
-<!-- LEAD CAPTURE -->
+<!-- Lead Capture -->
 <div class="card">
 <h3>Get Pre-Approved</h3>
 
-<form action="https://formsubmit.co/cm.kakarala09@gmail.com" method="POST">
-<input name="name" placeholder="Name" required>
-<input name="phone" placeholder="Phone" required>
-<input name="email" placeholder="Email" required>
+<input id="name" placeholder="Name">
+<input id="phone" placeholder="Phone">
+<input id="email" placeholder="Email">
 
-<input type="hidden" name="_subject" value="New Mortgage Lead - Chandra Home Loans">
-<input type="hidden" name="_captcha" value="false">
-
-<button type="submit">Submit & Get Rates</button>
-</form>
-
+<button onclick="sendLead()">Submit</button>
 <button onclick="whatsapp()">📲 WhatsApp Me</button>
 
-<div class="small">Fast approvals • Best NC rates • Expert guidance</div>
 </div>
 
 </div>
@@ -103,55 +83,67 @@ button {background:#2d6cdf; color:white; font-weight:bold; border:none;}
 <script>
 
 function calc(){
-
-let home = +document.getElementById("homeValue").value;
-let L = +document.getElementById("loan").value;
+let price = +document.getElementById("price").value;
+let down = +document.getElementById("down").value;
+let loan = price - down;
 let r = document.getElementById("rate").value/100/12;
 let n = document.getElementById("term").value*12;
-
-let taxRate = +document.getElementById("county").value;
-let tax = (home * taxRate)/12;
-
 let ins = +document.getElementById("ins").value || 0;
 let hoa = +document.getElementById("hoa").value || 0;
-let extra = +document.getElementById("extra").value || 0;
+let taxRate = document.getElementById("county").value;
 
-let m = L*(r*(1+r)**n)/((1+r)**n-1);
+let tax = (price * taxRate)/12;
+
+let m = loan*(r*(1+r)**n)/((1+r)**n-1);
 let total = m + tax + ins + hoa;
 
 document.getElementById("output").innerHTML =
-"💰 Monthly Payment: $" + total.toFixed(2) +
-"<br>🏦 P&I: $" + m.toFixed(2) +
-"<br>🏡 Property Tax (NC): $" + tax.toFixed(2) +
-"<br>⚡ Total Impact: $" + total.toFixed(2);
-
+"Loan Amount: $" + loan +
+"<br>Monthly Payment: $" + total.toFixed(2) +
+"<br>Breakdown → PI: $" + m.toFixed(2) +
+"<br>Tax: $" + tax.toFixed(0) +
+"<br>Insurance: $" + ins +
+"<br>HOA: $" + hoa;
 }
 
 function refi(){
-
+let orig = +document.getElementById("origLoan").value;
 let bal = +document.getElementById("balance").value;
 let oldR = document.getElementById("oldRate").value/100/12;
 let newR = document.getElementById("newRate").value/100/12;
+let ins = +document.getElementById("ins2").value || 0;
+let hoa = +document.getElementById("hoa2").value || 0;
+let taxRate = document.getElementById("county2").value;
 
 let n = 360;
 
 let oldM = bal*(oldR*(1+oldR)**n)/((1+oldR)**n-1);
-let newM = bal*(newR*(1+newR)**n)/((newR>0? (1+newR)**n:1)-1);
+let newM = bal*(newR*(1+newR)**n)/((1+newR)**n-1);
+
+let tax = (orig * taxRate)/12;
+
+let oldTotal = oldM + tax + ins + hoa;
+let newTotal = newM + tax + ins + hoa;
 
 document.getElementById("refiOut").innerHTML =
-"Old Payment: $" + oldM.toFixed(2) +
-"<br>New Payment: $" + newM.toFixed(2) +
-"<br>Monthly Savings: $" + (oldM-newM).toFixed(2);
+"Old Payment: $" + oldTotal.toFixed(2) +
+"<br>New Payment: $" + newTotal.toFixed(2) +
+"<br>Savings: $" + (oldTotal-newTotal).toFixed(2);
+}
+
+function sendLead(){
+let name = document.getElementById("name").value;
+let phone = document.getElementById("phone").value;
+let email = document.getElementById("email").value;
+
+window.location.href =
+"mailto:cm.kakarala09@gmail.com?subject=New Lead&body=" +
+"Name: " + name + "%0D%0APhone: " + phone + "%0D%0AEmail: " + email;
 }
 
 function whatsapp(){
-
-let msg =
-"Hi Chandra, I used your NC mortgage calculator and want a quote.";
-
-let url = "https://wa.me/12072391842?text=" + encodeURIComponent(msg);
-window.open(url);
-
+let msg = "Hi Chandra, I used your calculator and need help with my loan.";
+window.open("https://wa.me/12072391842?text=" + encodeURIComponent(msg));
 }
 
 </script>
