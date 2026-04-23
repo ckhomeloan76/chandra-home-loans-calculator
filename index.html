@@ -47,12 +47,12 @@ button {background:#2d6cdf; color:white; font-weight:bold;}
 <div class="card">
 <h3>Refinance Calculator</h3>
 
-<input id="origLoan" placeholder="Original Loan Amount">
+<input id="homeValue" placeholder="Current Home Value">
 <input id="balance" placeholder="Remaining Balance">
 <input id="oldRate" placeholder="Current Rate (%)">
 <input id="newRate" placeholder="New Rate (%)">
-<input id="ins2" placeholder="Insurance">
-<input id="hoa2" placeholder="HOA">
+<input id="ins2" placeholder="Insurance (monthly)">
+<input id="hoa2" placeholder="HOA (monthly)">
 
 <select id="county2">
 <option value="0.008721">Wake County</option>
@@ -107,7 +107,7 @@ document.getElementById("output").innerHTML =
 }
 
 function refi(){
-let orig = +document.getElementById("origLoan").value;
+let homeValue = +document.getElementById("homeValue").value;
 let bal = +document.getElementById("balance").value;
 let oldR = document.getElementById("oldRate").value/100/12;
 let newR = document.getElementById("newRate").value/100/12;
@@ -117,18 +117,25 @@ let taxRate = document.getElementById("county2").value;
 
 let n = 360;
 
-let oldM = bal*(oldR*(1+oldR)**n)/((1+oldR)**n-1);
-let newM = bal*(newR*(1+newR)**n)/((1+newR)**n-1);
+// Monthly PI
+let oldPI = bal*(oldR*(1+oldR)**n)/((1+oldR)**n-1);
+let newPI = bal*(newR*(1+newR)**n)/((1+newR)**n-1);
 
-let tax = (orig * taxRate)/12;
+// Tax based on CURRENT HOME VALUE (correct)
+let tax = (homeValue * taxRate)/12;
 
-let oldTotal = oldM + tax + ins + hoa;
-let newTotal = newM + tax + ins + hoa;
+// Total Payments
+let oldTotal = oldPI + tax + ins + hoa;
+let newTotal = newPI + tax + ins + hoa;
 
 document.getElementById("refiOut").innerHTML =
-"Old Payment: $" + oldTotal.toFixed(2) +
-"<br>New Payment: $" + newTotal.toFixed(2) +
-"<br>Savings: $" + (oldTotal-newTotal).toFixed(2);
+"🏠 Old Total Payment: $" + oldTotal.toFixed(2) +
+"<br>   ↳ PI: $" + oldPI.toFixed(2) +
+"<br>   ↳ Tax: $" + tax.toFixed(0) +
+"<br><br>🏠 New Total Payment: $" + newTotal.toFixed(2) +
+"<br>   ↳ PI: $" + newPI.toFixed(2) +
+"<br>   ↳ Tax: $" + tax.toFixed(0) +
+"<br><br>💰 Monthly Savings: $" + (oldTotal - newTotal).toFixed(2);
 }
 
 function sendLead(){
@@ -142,7 +149,7 @@ window.location.href =
 }
 
 function whatsapp(){
-let msg = "Hi Chandra, I used your calculator and need help with my loan.";
+let msg = "Hi Chandra, I used your calculator and need help with refinancing.";
 window.open("https://wa.me/12072391842?text=" + encodeURIComponent(msg));
 }
 
